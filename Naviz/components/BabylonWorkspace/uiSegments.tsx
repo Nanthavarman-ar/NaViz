@@ -661,6 +661,52 @@ const AIFeaturesSegment: React.FC<Pick<CustomPanelsSegmentProps, 'featureStates'
       <div className="fixed top-4 right-4 z-50 bg-slate-800 p-4 rounded-lg border border-slate-600">
         <h3 className="text-white mb-2">Voice Assistant</h3>
         <p className="text-slate-300 text-sm">Voice assistant active</p>
+        <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
+          <button
+            className="px-2 py-1 border border-slate-600 rounded hover:bg-slate-700"
+            onClick={() => {
+              const ai = aiManagerRef.current;
+              const prompt = ai.buildFeaturePrompt('3D Workspace');
+              console.log('[AI Prompt] Feature:', prompt);
+              ai.speak('Generated feature guidance. Check console for details.');
+            }}
+          >
+            Feature Guide
+          </button>
+          <button
+            className="px-2 py-1 border border-slate-600 rounded hover:bg-slate-700"
+            onClick={() => {
+              const ai = aiManagerRef.current;
+              const prompt = ai.buildWorkflowPrompt('Architectural Visualization');
+              console.log('[AI Prompt] Workflow:', prompt);
+              ai.speak('Generated workflow guide. Check console for details.');
+            }}
+          >
+            Workflow Guide
+          </button>
+          <button
+            className="px-2 py-1 border border-slate-600 rounded hover:bg-slate-700"
+            onClick={() => {
+              const ai = aiManagerRef.current;
+              const prompt = ai.buildTroubleshootPrompt('WebXR not starting');
+              console.log('[AI Prompt] Troubleshoot:', prompt);
+              ai.speak('Generated troubleshooting steps. Check console for details.');
+            }}
+          >
+            Troubleshoot
+          </button>
+          <button
+            className="px-2 py-1 border border-slate-600 rounded hover:bg-slate-700"
+            onClick={() => {
+              const ai = aiManagerRef.current;
+              const master = ai.getUltimateMasterPrompt();
+              console.log('[AI Prompt] Master:', master);
+              ai.speak('Master prompt ready.');
+            }}
+          >
+            Master Prompt
+          </button>
+        </div>
         <Button size="sm" variant="outline" onClick={() => disableFeature('showVoiceAssistant')} className="mt-2">Close</Button>
       </div>
     )}

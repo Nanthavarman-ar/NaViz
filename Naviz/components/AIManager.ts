@@ -1,4 +1,5 @@
 import { Scene } from '@babylonjs/core/scene';
+import { getFeaturePrompt, getWorkflowPrompt, getTroubleshootPrompt, UltimateMasterPrompt } from '../config/aiPrompts';
 import { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 
 // Type declarations for Web Speech API
@@ -61,6 +62,8 @@ export class AIManager {
   private isListening: boolean = false;
   private hiddenDetailsEnabled: boolean = false;
   private toggleFeature?: (featureId: string, enabled: boolean) => void;
+  // Prompt system
+  private promptHistory: Array<{ kind: string; input: string; output: string; timestamp: number }> = [];
 
   constructor(scene?: Scene, canvas?: HTMLCanvasElement, toggleFeature?: (featureId: string, enabled: boolean) => void) {
     if (scene) this.scene = scene;
@@ -282,6 +285,60 @@ export class AIManager {
     } else {
       console.log('TTS not supported:', text);
     }
+  }
+
+  // ===== Prompt System Integration =====
+  public buildFeaturePrompt(featureName: string): string {
+    try {
+      const prompt: string = getFeaturePrompt(String(featureName));
+      this.recordPrompt('feature', featureName, prompt);
+      return prompt;
+    } catch (err) {
+      const fallback = `Explain the ${featureName} feature in NAVIZ Studio with steps, settings, shortcuts, and troubleshooting.`;
+      this.recordPrompt('feature', featureName, fallback);
+      return fallback;
+    }
+  }
+
+  public buildWorkflowPrompt(task: string): string {
+    try {
+      const prompt: string = getWorkflowPrompt(String(task));
+      this.recordPrompt('workflow', task, prompt);
+      return prompt;
+    } catch (err) {
+      const fallback = `Guide me through the complete workflow for ${task} with exact navigation, clicks, settings, shortcuts, outputs, QA, export, and follow-ups.`;
+      this.recordPrompt('workflow', task, fallback);
+      return fallback;
+    }
+  }
+
+  public buildTroubleshootPrompt(problem: string): string {
+    try {
+      const prompt: string = getTroubleshootPrompt(String(problem));
+      this.recordPrompt('problem', problem, prompt);
+      return prompt;
+    } catch (err) {
+      const fallback = `Troubleshoot ${problem}: root causes, diagnostics, resolutions, alternatives, prevention, related settings, performance tips.`;
+      this.recordPrompt('problem', problem, fallback);
+      return fallback;
+    }
+  }
+
+  public getUltimateMasterPrompt(): string {
+    try {
+      return UltimateMasterPrompt;
+    } catch {
+      return 'You are NAVIZ Studio Expert AI. Provide contextual guidance, steps, technical details, troubleshooting, shortcuts, integrations, pro tips, and quality checks.';
+    }
+  }
+
+  public getPromptHistory(limit = 20) {
+    return this.promptHistory.slice(-limit);
+  }
+
+  private recordPrompt(kind: string, input: string, output: string) {
+    this.promptHistory.push({ kind, input, output, timestamp: Date.now() });
+    if (this.promptHistory.length > 200) this.promptHistory.shift();
   }
 
   // Generate future city layout (mock implementation)
